@@ -24,7 +24,7 @@
         ["Built-in pass recursion (N iterations per frame)", "no", "yes", "yes"],
         ["Multiple render targets (MRT)", "no", "yes", "no"],
         ["GPU compute passes", "no", "yes", "no"],
-        ["Writable 1D / volume pass buffers", "no", "yes", "no"],
+        ["Writable 1D / volume pass buffers", "partial", "yes", "no"],
       ],
     },
     {
@@ -165,7 +165,7 @@
   function renderSummary() {
     return (
       '<div class="cmp-summary">' +
-      "<p><strong>Shadertoy</strong> — Reference community GLSL multipass site (buffers, CubeA, social).</p>" +
+      "<p><strong>Shadertoy</strong> — Reference community GLSL multipass site (buffers, CubeA, VolumeA, realtime mainSound, social).</p>" +
       "<p><strong>FragCoord</strong> — Browser analysis / authoring IDE (inspect + expression graph, heatmap, tuner, recursion, MRT / compute / non-2D buffers, AI assistant, full media catalog).</p>" +
       "<p><strong>Shader Workshop</strong> — Offline runtime: C/C++ source or any C ABI shared library, multipass/float/res, media, optional sRGB sampling, live CPU threads, freefly, recursion, mipmapped static textures, Speed-tab frame graph, export — <em>no GPU required</em>.</p>" +
       "</div>"

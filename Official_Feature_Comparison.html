@@ -125,7 +125,7 @@
     <p>
       Ratings prefer first-hand product knowledge and public docs
       (including <a href="https://fragcoord.xyz/changelog" target="_blank" rel="noopener">FragCoord’s changelog</a>,
-      current through <strong>v1.4.1</strong>, August 2026).
+      current through <strong>v1.4.9</strong>, October 2026, and Shadertoy through November 2026).
       Audio rows that were previously
       <span class="cmp-badge cmp-unknown"><span class="cmp-emoji">—</span><span class="cmp-label">—</span></span>
       were confirmed with
@@ -195,7 +195,7 @@
           </tr>
           <tr>
             <td class="cmp-feature">Writable 1D / volume pass buffers</td>
-            <td><span class="cmp-badge cmp-no"><span class="cmp-emoji">🔴</span><span class="cmp-label">No</span></span></td>
+            <td><span class="cmp-badge cmp-partial"><span class="cmp-emoji">🟡</span><span class="cmp-label">Partial</span></span></td>
             <td><span class="cmp-badge cmp-yes"><span class="cmp-emoji">🟢</span><span class="cmp-label">Yes</span></span></td>
             <td class="cmp-highlight-col"><span class="cmp-badge cmp-no"><span class="cmp-emoji">🔴</span><span class="cmp-label">No</span></span></td>
           </tr>
@@ -204,10 +204,11 @@
     </div>
     <p><strong>Notes</strong></p>
     <ul class="notes">
-      <li>Shadertoy buffers are high-precision float; Image is 8-bit. Per-pass size is not free-form like dedicated tools (hence 🟡).</li>
+      <li>Shadertoy buffers are high-precision float; Image is 8-bit. Per-pass size is not free-form like dedicated tools (hence 🟡 on independent resolution).</li>
+      <li>Shadertoy <strong>VolumeA</strong> (<code>mainVolume</code>, October 2026) is a writable volume pass: a <code>vec3</code> fragment coordinate in, fixed <strong>128³</strong> float voxels, and only the first channel stored. Sampling is trilinear, with mipmaps and the usual wrap modes (<a href="https://www.shadertoy.com/view/fXKSW1" target="_blank" rel="noopener">iq’s example</a>, <a href="https://shadertoyunofficial.wordpress.com/2016/07/20/special-shadertoy-features/" target="_blank" rel="noopener">feature notes</a>). There is no writable 1D pass, so that row is 🟡. The separate <strong>3D volume textures</strong> row is the static catalog.</li>
       <li>FragCoord <strong>32-bit float pass formats</strong> are documented since 0.7.1 / 0.8 (<a href="https://fragcoord.xyz/changelog" target="_blank" rel="noopener">changelog</a>); HTML export and WebGPU honor float buffers and <code>u_main</code> feedback.</li>
       <li>Whole-buffer control is a <strong>CPU-app</strong> idea (<code>mainFrame</code> in Workshop). FragCoord’s <strong>recursion</strong> is separate and listed on its own row — not the same as a host-side frame pointer / SIMD loop. FragCoord <strong>compute</strong> (WebGPU; switch a pass between Fragment and Compute) is GPU compute, not <code>mainFrame</code>.</li>
-      <li>FragCoord <strong>MRT</strong> (<code>fragColor1</code> / <code>fragData[i]</code>, sample via <code>u_passN_outL</code>) and <strong>1D / cubemap / volume pass buffers</strong> shipped in 1.3 <em>Output</em>; non-2D buffers and MRT are <strong>Pro</strong>. WebGL HTML export still blocks non-2D buffers, MRT, compute, and native WGSL/Slang/HLSL. 1.4.1 added <strong>WebGPU HTML</strong> export for 2D single-render-target compute and native WGSL; MRT and non-2D buffers stay Embed-only.</li>
+      <li>FragCoord <strong>MRT</strong> (<code>fragColor1</code> / <code>fragData[i]</code>, sample via <code>u_passN_outL</code>) and <strong>1D / cubemap / volume pass buffers</strong> shipped in 1.3 <em>Output</em>. WebGPU <strong>compute</strong> has been on the free plan since 1.4.8, and 1D, cubemap, and 3D pass buffers since 1.4.9. The pass-settings Pro lock is disabled in the current editor, so MRT is usable on a free account as well. Pro on the pricing page is unlimited non-public shaders, unlimited articles, selling, monthly Marketplace credits, the REST API, and watermark-free embeds. WebGL HTML export still blocks non-2D buffers, MRT, compute, and native WGSL/Slang/HLSL. 1.4.1 added <strong>WebGPU HTML</strong> export for 2D single-render-target compute and native WGSL; MRT and non-2D buffers stay Embed-only.</li>
       <li>Workshop: <code>PASS_FMT_RGBA32F</code> / per-pass scale·absolute via <code>set_pass_config</code>; <code>mainFrame</code>; <code>pass_config.recursion</code> + <code>u_recursion</code> / <code>u_max_recursion</code>. No MRT, no GPU compute, no writable 1D/volume passes.</li>
     </ul>
  
@@ -258,8 +259,8 @@
     </div>
     <p><strong>Notes</strong></p>
     <ul class="notes">
-      <li>Shadertoy <code>mainSound</code> is precomputed; Workshop streams. FragCoord does not document Shadertoy-style <code>mainSound</code>.</li>
-      <li>Shadertoy and Workshop bind classic <strong>512×2</strong> FFT+wave music/analysis textures as ordinary channels (multiple independent inputs). FragCoord does <strong>not</strong> — that row is 🔴. Music analysis on FragCoord is the next row: always-on <code>u_audio</code>, a <strong>512×512</strong> history (weighted FFT / waveform / raw FFT) as a <strong>sampler2D on a single input</strong> (mic, file, URL, or webcam). Confirmed with <a href="https://x.com/XorDev/status/2090940248968593753" target="_blank" rel="noopener">Xor, 21 Aug 2026</a>; the independent-channel wording follows <a href="https://x.com/robertswinkler/status/2090947610966401523" target="_blank" rel="noopener">the same thread</a>.</li>
+      <li>Shadertoy <code>mainSound</code> generates continuously as of November 2026 and can read the multipass buffers (<a href="https://shadertoyunofficial.wordpress.com/2016/07/20/special-shadertoy-features/" target="_blank" rel="noopener">feature notes</a>, <a href="https://www.shadertoy.com/view/scfcR4" target="_blank" rel="noopener">example</a>). A heavy shader can underrun the audio buffer. Workshop streams on the CPU. FragCoord does not document Shadertoy-style <code>mainSound</code>.</li>
+      <li>Shadertoy and Workshop bind classic <strong>512×2</strong> FFT+wave music/analysis textures as ordinary channels (multiple independent inputs). FragCoord does <strong>not</strong> — that row is 🔴. Music analysis on FragCoord is the next row: always-on <code>u_audio</code>, a <strong>512×512</strong> history (weighted FFT / waveform / raw FFT) as a <strong>sampler2D on a single input</strong> (mic, file, URL, or webcam). Confirmed with <a href="https://x.com/XorDev/status/2090940248968593753" target="_blank" rel="noopener">Xor, 21 Aug 2026</a>; the independent-channel wording follows <a href="https://x.com/robertswinkler/status/2090947610966401523" target="_blank" rel="noopener">the same thread</a>. Since 1.4.6 that history scrolls at 60 rows per second so the time axis matches at any frame rate, and wrap, filter, and mipmap flags in the uniform comment apply on WebGL2 and WebGPU.</li>
       <li>Workshop also has always-on <code>u_audio</code> from device <strong>postmix</strong> (what you hear). FragCoord <code>u_audio</code> is not post-mix of the full mix — hence 🔴 on that row (same confirmation).</li>
     </ul>
  
@@ -380,9 +381,9 @@
     </div>
     <p><strong>Notes</strong></p>
     <ul class="notes">
-      <li>Shadertoy keyboard is a <strong>channel</strong> texture; FragCoord and Workshop expose keyboard without using a channel slot (Workshop: always-on array).</li>
+      <li>Shadertoy keyboard is a <strong>channel</strong> texture. As of November 2026 it is 256×5: held, just-pressed, toggle, press time, and release time (<code>texelFetch</code> rows 0–4, <a href="https://www.shadertoy.com/view/7cfcR4" target="_blank" rel="noopener">example</a>). The added rows break older <code>texture()</code> lookups that assumed the previous height. FragCoord and Workshop expose keyboard without using a channel slot (Workshop: always-on array).</li>
       <li>Shadertoy previous-frame feedback is usually <strong>buffer self-bind</strong> (🟡 vs dedicated previous-main). FragCoord/Workshop: <code>u_main</code> (Workshop also under recursion). FragCoord 1.3.1 fixed ping-pong / <code>u_main</code> export and thumbnail capture.</li>
-      <li>FragCoord media: <strong>URL grab</strong> (similar idea to Workshop custom loads) <strong>and</strong> a built-in catalog in the sampler configuration panel (1.3: hide tiles, favorites, Poly Haven and procedural textures). Equirectangular cubemaps upload on WebGPU. CubeA-style <strong>cubemap pass buffers</strong> are now first-class on FragCoord (1.3, Pro for non-2D).</li>
+      <li>FragCoord media: <strong>URL grab</strong> (similar idea to Workshop custom loads) <strong>and</strong> a built-in catalog in the sampler configuration panel (1.3: hide tiles, favorites, Poly Haven and procedural textures). Equirectangular cubemaps upload on WebGPU. CubeA-style <strong>cubemap pass buffers</strong> are first-class on FragCoord (1.3) and included on the free plan since 1.4.9.</li>
       <li>Workshop Cube A is a hidden pass (<code>mainCubemap</code>, no <code>rayOri</code>, no tab): bind <code>CUBE_A</code> from Misc. RGBA8; face size is a Behavior preference (128 / 256 / 512 / 1024, default 256). Static cubemap assets remain on the Cubemaps tab. A static cubemap can also be built from one equirectangular image (file or URL).</li>
       <li><strong>sRGB texture sampling</strong> decodes U8 RGB to linear at sample time. Shadertoy and FragCoord return the stored bytes as 0–1. Workshop’s channel checkbox does the decode for static 2D textures and static cubemaps (off by default; same inputs as mipmaps). Buffers, video, webcam, screen capture, volumes, and Cube A stay linear. The window is still RGBA8 with no output encode.</li>
       <li><strong>Display color gamut</strong> is separate from that. FragCoord <code>u_color_gamut</code> picks the output gamut (0 = sRGB, 1 = display-p3) under Settings → Viewport. Shadertoy’s canvas is sRGB and has no Display P3 switch. Workshop has no display-gamut control.</li>
@@ -484,9 +485,9 @@
     <p><strong>Notes</strong></p>
     <ul class="notes">
       <li>Shadertoy time/resolution controls and export are more limited than dedicated tools.</li>
-      <li>FragCoord: strong time/resolution control (1.3.2: click timeline to play/pause, drag to seek; viewport W×H lock including Square), export to several targets (WebGL HTML, WebGPU HTML, Shadertoy, HLSL, Metal, WGSL, SKSL, Slang, Golf), Tuner. Capture and Display are inspector panels (1.4). Live video record includes audio, loop settings, live WebM capture, a code overlay option, and 1.4.1 compute-pass PNG/WebP/WebM/MP4 via the live WebGPU viewport. No standalone audio-only file export (<a href="https://x.com/XorDev/status/2090940248968593753" target="_blank" rel="noopener">Xor, 21 Aug 2026</a>). PWA install exists; still not a native offline binary.</li>
+      <li>FragCoord: strong time/resolution control (1.3.2: click timeline to play/pause, drag to seek; the viewport resolution button cycles 2×, 1×, ½×, ¼×, and video export keeps resolution, aspect, frame rate, bitrate, and duration). Compile leaves pass buffers and <code>u_frame</code> alone; Restart clears time, frame, and ping-pong history (1.4.4). Export targets include WebGL HTML, WebGPU HTML, Shadertoy, HLSL, Metal, WGSL, SKSL, Slang, and Golf. Capture and Display are inspector panels (1.4); width, height, and Square left the Display panel in 1.4.9. Live video record includes audio, loop settings, live WebM capture, a code overlay option, and 1.4.1 compute-pass PNG/WebP/WebM/MP4 via the live WebGPU viewport. No standalone audio-only file export (<a href="https://x.com/XorDev/status/2090940248968593753" target="_blank" rel="noopener">Xor, 21 Aug 2026</a>). PWA install exists; still not a native offline binary.</li>
       <li><strong>Offline video export</strong> is the film-button bake. It writes a time range at a constant FPS, ignoring vsync and the shader FPS cap, so a slow shader still hits that rate and a fast shader finishes faster than real time. Encoding quality is separate from the live recorder. Mouse, keyboard, and freefly stay frozen for the bake. Shadertoy and FragCoord record what is playing live.</li>
-      <li>FragCoord <strong>AI assistant</strong> (1.4, off unless you enable it): chat, compile-error fixes, explain selection, generate-from-prompt, optional inline completions. Hosted Pro credits or your own API key. Apply/generate support GLSL and native WGSL; other languages stay explain-only. Shadertoy and Workshop have no in-app assistant.</li>
+      <li>FragCoord <strong>AI assistant</strong> (1.4, off unless you enable it): chat, compile-error fixes, explain selection, generate-from-prompt, optional inline completions. Hosted use includes a small free pool, then Pro credits. Bring-your-own-key accepts Anthropic, OpenRouter, and other OpenAI-compatible endpoints, with an optional model id (1.4.4). Apply/generate support GLSL and native WGSL, including multi-pass projects with MRT, compute, and pass settings (1.4.9); other languages stay explain-only. Shadertoy and Workshop have no in-app assistant.</li>
       <li>Workshop compiles C and C++ when you save the source. A shared library you built yourself, in Zig, Rust, Odin, Go, Nelua, Intel assembly (gcc or fasm), or any other C ABI language, is not compiled by the app. Saving a new <code>.so</code> or <code>.dll</code> hot-reloads it. FragCoord’s GLSL, WGSL, Slang, and HLSL support is the in-browser editor row, not a C ABI. <code>do_user_gui</code> is the custom parameters UI. MP4 (with audio) and audio-only export.</li>
       <li>Workshop’s Performance controls set the shader thread count and the OpenMP schedule (static, guided, or dynamic) while the shader is running. Shadertoy and FragCoord schedule work on the GPU.</li>
     </ul>
@@ -562,9 +563,9 @@
     </div>
     <p><strong>Notes</strong></p>
     <ul class="notes">
-      <li>FragCoord’s inspector suite (Tuner, Inspect, Errors, Frames / Speed tab, Heatmap) is a core product differentiator (<a href="https://mini.gmshaders.com/p/fragcoord" target="_blank" rel="noopener">Xor’s overview</a>). Later changelog items: rebuilt Inspect, Speed tab with per-pass GPU time, heatmap memory estimates, HDR / <code>u_color_gamut</code>. <strong>1.4 Inspect Graph</strong> overlays up to four 1D curves (or a 2D heatmap) of GLSL expressions — helpers, textures, channel toggles, lockable/log axes, cursor readouts.</li>
+      <li>FragCoord’s inspector suite (Tuner, Inspect, Errors, Frames / Speed tab, Heatmap) is a core product differentiator (<a href="https://mini.gmshaders.com/p/fragcoord" target="_blank" rel="noopener">Xor’s overview</a>). Later changelog items: rebuilt Inspect, Speed tab with per-pass GPU time, heatmap memory estimates, HDR / <code>u_color_gamut</code>. <strong>1.4 Inspect Graph</strong> overlays up to four 1D curves (or a 2D heatmap) of GLSL expressions — helpers, textures, channel toggles, lockable/log axes, cursor readouts. 1.4.8–1.4.9 add public Performance by hardware (low / mid / high GPU tiers) and Fast / Moderate / Heavy Explore tags from a saved Speed benchmark. The owner also sees compile errors, lost GPU contexts, and out-of-memory faults grouped by GPU tier.</li>
       <li>Workshop <strong>Speed</strong> tab is a first-class frame-time graph (shader-work ms, hover samples, click-to-pause, 64/128/256 window, FPS-budget line). Debug tooling is otherwise normal C tooling, not expression recompile. NaN overlay and tile heatmap are still open.</li>
-      <li><strong>SoundCloud on Shadertoy:</strong> integration has been <strong>broken for years</strong> after SoundCloud API changes (community reports and related tools cite the same breakage). Rated 🔴 as not useful in practice, even if UI remnants remain. FragCoord added working SoundCloud-driven audio-reactive shaders in 0.9.1 (proxy + redesigned audio picker). Workshop never offered it.</li>
+      <li><strong>SoundCloud on Shadertoy:</strong> integration has been <strong>broken for years</strong> after SoundCloud API changes (community reports and related tools cite the same breakage). Rated 🔴 as not useful in practice, even if UI remnants remain. FragCoord added working SoundCloud-driven audio-reactive shaders in 0.9.1 (proxy + redesigned audio picker). 1.4.9 restored playback after SoundCloud dropped progressive MP3 for AAC HLS. Workshop never offered it.</li>
       <li>Workshop “Common” is headers / <code>#include</code> rather than a web Common tab — same job, different (and for this product, more natural) model. FragCoord’s Common tab plus a community snippet library (save / share / autocomplete); 1.4 snippet pages add usage stats, a preview, and Insert into editor.</li>
       <li>MIP modes: Shadertoy and FragCoord both support MIP/filter configuration for samplers (FragCoord also mips float buffers). Workshop builds a real mip chain for <strong>static 2D textures and cubemaps</strong> (channel checkbox / <code>texture_settings.mipmap</code>; <code>texture2DLod</code> / <code>texture2DGrad</code> when automatic derivatives are unavailable). Ignored for volumes, video, audio, buffers, webcam, screen capture, and Cube A — hence 🟡, not 🟢.</li>
     </ul>
@@ -581,11 +582,11 @@
         <tbody>
           <tr>
             <td><strong>Shadertoy</strong></td>
-            <td class="cmp-feature">Reference <strong>community GLSL</strong> multipass site (buffers, CubeA, social); some integrations (e.g. SoundCloud) are effectively dead.</td>
+            <td class="cmp-feature">Reference <strong>community GLSL</strong> multipass site (buffers, CubeA, VolumeA, realtime <code>mainSound</code>, social); some integrations (e.g. SoundCloud) are effectively dead.</td>
           </tr>
           <tr>
             <td><strong>FragCoord</strong></td>
-            <td class="cmp-feature">Browser <strong>analysis / authoring IDE</strong> (inspect + expression graph, heatmap, tuner, recursion, camera, full media catalog + URLs, <code>u_audio</code>, MRT / compute / non-2D buffers, AI assistant, articles, export). Several 1.3 buffer features are Pro.</td>
+            <td class="cmp-feature">Browser <strong>analysis / authoring IDE</strong> (inspect + expression graph, heatmap, tuner, recursion, camera, full media catalog + URLs, <code>u_audio</code>, MRT / compute / non-2D buffers, AI assistant, articles, export). Compute and non-2D pass buffers are on the free plan (1.4.8–1.4.9).</td>
           </tr>
           <tr>
             <td><strong>Shader Workshop</strong></td>
@@ -600,11 +601,12 @@
       <li>Exact parity of every asset catalog item across products</li>
     </ul>
     <p>
-      Ratings reflect product capability as understood <strong>September 2026</strong>
+      Ratings reflect product capability as understood <strong>November 2026</strong>
       (Shader Workshop sRGB sampling, C ABI shared libraries, live OpenMP schedule; FragCoord through
-      <a href="https://fragcoord.xyz/changelog" target="_blank" rel="noopener">changelog</a> <strong>1.4.1</strong>,
+      <a href="https://fragcoord.xyz/changelog" target="_blank" rel="noopener">changelog</a> <strong>1.4.9</strong>,
       with audio-row confirmations from
-      <a href="https://x.com/XorDev/status/2090940248968593753" target="_blank" rel="noopener">Xor</a>).
+      <a href="https://x.com/XorDev/status/2090940248968593753" target="_blank" rel="noopener">Xor</a>;
+      Shadertoy realtime <code>mainSound</code>, VolumeA, and keyboard timers).
       Products change; corrections welcome via the
       <a href="https://github.com/rswinkle/shader_workshop_tracker" target="_blank" rel="noopener">issue tracker</a>.
     </p>
